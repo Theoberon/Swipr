@@ -159,6 +159,100 @@ h1, h2, h3 {
   transform-origin: left;
 }
 
+/* ---- Interactive mascot (InteractiveMascot.tsx) ----
+   Dino follows the pointer. Pointer transforms run on the outer
+   layer via GSAP quickTo; idle float on the middle layer; the click
+   bounce on the inner layer — so no two animations share a
+   transform. Touch: the area allows vertical scrolling
+   (touch-action: pan-y); only a drag on the mascot moves it.
+   Reduced motion: the component renders the image static and
+   skips every tween; these rules keep it static too. */
+.mascot-area {
+  position: relative;
+  touch-action: pan-y;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--sky-pale), var(--sky-soft) 55%, var(--sky));
+}
+.mascot-area-poster {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.mascot-bubble {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+.mascot-bubble-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: mascot-bubble-drift 3s ease-in-out infinite alternate;
+}
+@keyframes mascot-bubble-drift {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(8px); }
+}
+.mascot-bubble-0 .mascot-bubble-inner {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.mascot-bubble-1 .mascot-bubble-inner {
+  background: var(--accent);
+  opacity: 0.85;
+}
+.mascot-bubble-2 .mascot-bubble-inner {
+  background: var(--teal);
+  opacity: 0.5;
+}
+.mascot-button {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(420px, 78%);
+  margin: 0 auto;
+  padding: var(--s3) 0 var(--s2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mascot-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-lg);
+}
+.mascot-outer {
+  will-change: transform;
+}
+.mascot-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 24px 32px rgba(20, 38, 77, 0.25));
+}
+.mascot-hint {
+  position: relative;
+  z-index: 1;
+  padding-bottom: var(--s3);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--night-soft);
+}
+.mascot-area-poster .mascot-button {
+  width: min(380px, 60%);
+  padding-top: var(--s5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bubble-inner {
+    animation: none;
+  }
+}
+
 /* ---- Static mode: reduced-motion, or the video failed ----
    No scrub, no snap, no pinning. Poster + normal scrolling content. */
 .film-static .scroll-track {

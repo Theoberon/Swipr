@@ -1,5 +1,22 @@
 # Sources — what was really pulled vs re-implemented
 
+## Interactive mascot, 26 Dec 2026 — Dino follows the pointer
+
+- New component `src/components/InteractiveMascot.tsx` — custom, re-implemented
+  (not a library pull): pointer parallax via the already-installed gsap
+  3.15.1 `quickTo` (no new install), idle float, click squash-and-stretch
+  bounce, opposite-direction bubble parallax at six depths, touch-drag
+  and device-orientation fallbacks, reduced-motion static mode. Uses the
+  existing mascot art `public/mascot.webp` only.
+- Wired in: `src/components/HeroCards.tsx` (hero variant, "Say hello to
+  Dino", visible just below the film) and `src/components/FilmSection.tsx`
+  (poster variant replaces the static poster image in static mode only;
+  the scrub video is untouched). Styles in `src/app/globals.css`
+  (`.mascot-*`, tokens only).
+- One honest limit, recorded in the component: the mascot is a single
+  flat image, so there are no separate eye/head layers — the whole body
+  leans, slides and tilts toward the pointer instead.
+
 ## Rebuild 25 Dec 2026 — cinematic scroll film
 
 New real library pulls (installed via npm, imported in shipped code):

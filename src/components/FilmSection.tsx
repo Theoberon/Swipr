@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
+import InteractiveMascot from "@/components/InteractiveMascot";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -213,14 +214,22 @@ export default function FilmSection() {
             <source media="(max-width: 768px)" src="/scrub-mobile.mp4" type="video/mp4" />
             <source src="/scrub.mp4" type="video/mp4" />
           </video>
-          {/* Poster fallback: shown when the video fails or motion is reduced. */}
-          <Image
-            src="/mascot.webp"
-            alt="A friendly fluffy blue baby dragon, the site mascot"
-            fill
-            priority
-            className="film-poster"
-          />
+          {/* Poster fallback: in static mode (reduced motion or a
+             failed video) the interactive mascot stands in for the
+             poster — same image, and it still follows the pointer.
+             Otherwise the plain poster image stays, hidden by CSS
+             until it is needed. */}
+          {staticMode ? (
+            <InteractiveMascot variant="poster" />
+          ) : (
+            <Image
+              src="/mascot.webp"
+              alt="A friendly fluffy blue baby dragon, the site mascot"
+              fill
+              priority
+              className="film-poster"
+            />
+          )}
           <div className="film-scrim" aria-hidden />
 
           <div className="content-overlay">

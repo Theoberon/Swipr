@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Eye, Heart, Sparkles } from "lucide-react";
+import InteractiveMascot from "@/components/InteractiveMascot";
 
 /*
  * HeroCards — the Dino-style strip that used to sit under the old
@@ -21,6 +22,15 @@ export default function HeroCards({ onStory }: { onStory: (story: string) => voi
   return (
     <section className="bg-gradient-to-b from-skyPale via-skySoft/60 to-paper">
       <div className="mx-auto max-w-[1180px] px-5 pb-16 pt-12">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-[clamp(28px,3.5vw,40px)] font-extrabold">Say hello to Dino.</h2>
+          <p className="mt-2 text-lg text-nightSoft">
+            The site mascot, not a book page. He watches where your mouse goes.
+          </p>
+        </div>
+        <div className="mx-auto mt-8 max-w-2xl">
+          <InteractiveMascot variant="hero" />
+        </div>
         <form
           onSubmit={submit}
           className="mx-auto flex max-w-md items-center gap-2 rounded-full border border-night/10 bg-white p-2 pl-5 shadow-lg shadow-night/10"
