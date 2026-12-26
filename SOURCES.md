@@ -1,0 +1,104 @@
+# Sources — what was really pulled vs re-implemented
+
+## Rebuild 25 Dec 2026 — cinematic scroll film
+
+New real library pulls (installed via npm, imported in shipped code):
+
+4. **gsap 3.15.1** — `npm install gsap`
+   - File: `src/components/FilmSection.tsx` (ScrollTrigger scrub tween,
+     snap points, caption timeline, `ScrollTrigger.refresh()`).
+   - Licence: standard GSAP licence (free for this use).
+5. **lenis 1.3.32** — `npm install lenis`
+   - File: `src/components/FilmSection.tsx` (smooth scrolling, synced to
+     ScrollTrigger via `lenis.on('scroll', ScrollTrigger.update)` and the
+     GSAP ticker; destroyed on unmount).
+   - Licence: MIT.
+6. **@gsap/react 2.1.2** — `npm install @gsap/react`
+   - File: `src/components/FilmSection.tsx` (`useGSAP`, context-scoped
+     setup + cleanup).
+   - Licence: standard GSAP licence.
+
+Scrub video — generated, not pulled (see README for the exact commands):
+- `public/scrub.mp4` — 1920x1080, 4 s, 30 fps, libx264 CRF 24, `-g 1`
+  all-intra, 5.4 MB. Ken Burns zoompan over the real mascot art
+  (`public/mascot.webp`). ffprobe: 120 frames, all 120 keyframes.
+- `public/scrub-mobile.mp4` — 1280x720, 4 s, 30 fps, CRF 26, `-g 1`,
+  1.9 MB, same source.
+- The spec's `testsrc2` test-pattern clip was deliberately NOT used:
+  it would be placeholder/fake content on a client-facing site.
+- One deviation from the DeepSeek spec, on purpose: the spec pins the
+  stage with ScrollTrigger `pin`, but this site pins with CSS
+  `position: sticky` (spec §4), so pinning twice would double the track.
+  The scrub tween and snap use the same track and start/end, so the
+  feel is identical. Noted in `FilmSection.tsx`.
+
+Re-implemented in the rebuild (not library pulls): the film section
+itself (`FilmSection.tsx`), the caption beats, the static/reduced-motion/
+video-failure fallbacks, the anchor-scroll handler, and the pill + glass
+cards strip (`HeroCards.tsx`, moved out of the deleted `Hero.tsx`).
+The old `Hero.tsx` was deleted; `page.tsx` now renders `FilmSection`
+then `HeroCards`, then the unchanged Books / Consistency Lab / Process /
+Services / Hire sections.
+
+Skills consulted in the rebuild (re-read in full):
+- `website_handover_check` — changed: captions are real DOM text over a
+  scrim; first beat + poster show by CSS default with no JS; sections
+  below the film stay visible by default (JS-gated reveal as before);
+  no invented copy added (beats reuse the site's existing honest lines).
+  Its "real 3D" check does not apply: no 3D was promised for this site;
+  the scroll moment is now the pinned film stage, which is real.
+- `website_real_library_build` — changed: gsap, lenis and @gsap/react
+  installed via npm and imported in shipped code (proof above); no
+  library name cited as proof where only a name was used; no gated
+  21st.dev copy attempted.
+
+## Real library pulls (installed via npm, imported in shipped code)
+
+1. **framer-motion 15.0.3** — `npm install framer-motion`
+   - File: `src/components/BookReader.tsx` (AnimatePresence page-turn transitions),
+     `src/components/Hero.tsx` (mascot gentle float animation).
+   - Licence: MIT.
+2. **lucide-react 1.96.0** — `npm install lucide-react`
+   - File: all components, SVG icons (BookOpen, Eye, Heart, Sparkles, ChevronLeft/Right,
+     ZoomIn/Out, Maximize/Minimize, Volume2/VolumeX, Menu, X, ArrowRight, CheckCircle2,
+     ExternalLink, Palette, RefreshCw, Shapes, Image).
+   - Licence: ISC.
+3. **next/font (Baloo 2 + Nunito)** — built into Next.js, no install.
+   - File: `src/app/layout.tsx`. Rounded display type + large readable text type.
+
+## Re-implemented (not library pulls — built from the locked tokens)
+
+- Section reveal on scroll: custom IntersectionObserver in `src/components/Reveal.tsx`
+  (CSS `.js .reveal` gate so sections show by default without JS).
+- BookReader page-turn / drag / keyboard / zoom / full-screen / read-aloud: custom,
+  in `src/components/BookReader.tsx`, using the framer-motion pull above only for transitions.
+- Nav, hero, glass cards, character lab, process strip, services, hire form, footer:
+  custom, built to the plan and the locked tokens in `src/app/globals.css`.
+- No shadcn / Magic UI / 21st.dev component was pulled. I did not attempt a gated
+  21st.dev copy for this build: the page is driven by the plan's own reader and
+  sections, and a signed-in browser copy was not available to me as a subagent.
+  Nothing in the shipped page claims to be a library component.
+
+## Skills consulted
+
+- `website_handover_check` — read in full before building. Changed: sections visible
+  by default with a JS-gated reveal (`.js .reveal`); every visible string re-read for
+  invented facts (none — books empty, prices quote-only, no reviews/authors); every
+  interactive named and wired (nav, pill bar, reader, form); mobile-first layout.
+  Its "pinned stage" and "real 3D" checks do not apply here: the plan's scroll moment
+  is the reader + reveals, and no 3D was promised for this site.
+- `website_real_library_build` — read in full before building. Changed: framer-motion
+  and lucide-react were installed via npm and imported in shipped files (proof above);
+  no library name is cited as proof where only a name was used; no gated copy attempted.
+- `verify_generated_images` — read before generating the mascot. Changed: mascot
+  checked by reading the file back against the brief (fluffy blue baby dragon, big
+  dark eyes, cream horns, tiny white claws, gentle smile, plain soft-blue background,
+  no text) — all visible in the result; labelled in code as a site mascot stand-in,
+  not a book illustration.
+
+## Design skill search
+
+- `muse.skill_search` for design/motion/handover found no other installed design
+  skills beyond the two above (plus `verify_generated_images`). The Impeccable /
+  MotionSites / Scrolltide skills named in the parent context were not present in
+  this subagent's skill search results, so they were not consulted and are not claimed.
