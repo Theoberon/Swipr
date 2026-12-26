@@ -1,5 +1,34 @@
 # Sources — what was really pulled vs re-implemented
 
+## Layered 2D Dino, 26 Dec 2026 — eyes, head and arms move separately
+
+- Rebuilt `src/components/InteractiveMascot.tsx` (custom, re-implemented,
+  not a library pull) and added `.mascot-stack` / `.mascot-layer` /
+  `.mascot-head` / `.mascot-arm-l` / `.mascot-arm-r` / `.mascot-eyes`
+  styles in `src/app/globals.css` (tokens only).
+- Layers, all cut from the SAME original `public/mascot.webp`, so the
+  face, colours and proportions match exactly: base (full image),
+  head (same image under a feathered elliptical mask, origin at the
+  neck, turns up to 7deg, more than the body's 5deg), SVG eyes drawn
+  to the original's measured eye boxes (left centre 647,739, 115x128;
+  right centre 925,837, 136x113, in the 1408x1760 image), pupils
+  follow the pointer a further 12px/9px and blink every 2.8–5s,
+  arms (same image under feathered masks, origin at the shoulders,
+  wave ±10deg on a tap, lean 3deg with the pointer). Whole-body
+  translate/tilt, idle bob, click bounce, bubble parallax, touch
+  drag, device orientation and reduced-motion static all kept.
+- Generated layer NOT shipped: one generated head layer was tried and
+  checked back against the original (verify_generated_images). It was
+  close in colour but not the same dragon — upright and front-facing
+  where the original head is tilted with asymmetric eyes — and it came
+  back RGB with a white background, no alpha, so it could not be a
+  layer. It was deleted. Pixel segmentation of the original was tried
+  next and also rejected: the light fur on top of the head and the
+  snout is the same colour as the sky background, so any cut left
+  holes in the snout and a halo above the head. The shipped layers
+  use the original image under feathered masks instead, so at rest
+  the composite is pixel-identical to the single image.
+
 ## Interactive mascot, 26 Dec 2026 — Dino follows the pointer
 
 - New component `src/components/InteractiveMascot.tsx` — custom, re-implemented

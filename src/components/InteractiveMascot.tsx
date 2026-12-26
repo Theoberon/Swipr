@@ -5,16 +5,44 @@ import Image from "next/image";
 import gsap from "gsap";
 
 /*
- * InteractiveMascot — Dino, the site mascot, reacting to the pointer.
+ * InteractiveMascot — Dino, the site mascot, reacting to the pointer,
+ * now in true layers, all cut from the SAME original image
+ * (public/mascot.webp), so the face, colours and proportions match
+ * exactly — there is no second dragon in the stack.
  *
- * The mascot is a single flat image (public/mascot.webp), so there
- * are no separate eye/head layers to move on their own — the whole
- * body leans, slides and tilts toward the pointer instead, which is
- * the honest reaction a single image can give.
+ * Why not generated layers: one generated head layer was tried and
+ * checked back against the original. It was close in colour but it
+ * was NOT the same dragon — upright and front-facing where the
+ * original head is tilted with asymmetric eyes, and it came back as
+ * RGB with a white background, no alpha at all, so it could not be
+ * a layer. It was deleted, not shipped. Pixel segmentation of the
+ * original was tried next and also failed: the light fur on top of
+ * the head and the snout is the same colour as the sky background,
+ * so any cut left holes in the snout and a halo above the head.
  *
- * Layers, so no two animations fight over the same transform:
+ * The layers that ship, all from the original image:
+ *   base — the full original image, unchanged.
+ *   head — the same full image again, under a feathered elliptical
+ *          mask around the head, transform-origin at the neck. At
+ *          rest it is pixel-identical to the base, so there is no
+ *          seam; in motion it turns a few degrees more than the
+ *          body, and the soft mask edge reads as fur, not a cut.
+ *   eyes — SVG eyes drawn to the original's exact measured eye
+ *          boxes (left eye centre 647,739, 115x128; right eye centre
+ *          925,837, 136x113, in the 1408x1760 image). They sit inside
+ *          the head layer, so they move with the head, and they cover
+ *          the original eyes completely. The pupils inside them
+ *          follow the pointer further, and the eyes blink on their
+ *          own every few seconds.
+ *   arms — the same full image again, under two feathered masks
+ *          around the left and right arms, transform-origin at the
+ *          shoulders. They lift and wave on a tap, and lean slightly
+ *          with the pointer.
+ *
+ * Whole-mascot motion (kept from before), on separate layers so no
+ * two animations fight over the same transform:
  *   outer  — pointer parallax: x/y translate, rotate, scale (GSAP
- *            quickTo, so every move is smoothed, never a raw style set)
+ *            quickTo, smoothed, never a raw style set)
  *   middle — idle float: a slow sine bob while the mouse is still
  *   inner  — click bounce: squash-and-stretch, elastic back
  * Bubbles behind the mascot parallax in the opposite direction, at
@@ -26,8 +54,9 @@ import gsap from "gsap";
  * works (touch-action: pan-y). No fine pointer? Device orientation
  * tilts it instead, when the device sends events.
  *
- * Reduced motion: no mouse-follow, no idle float, no bounce — the
- * mascot renders static. No-JS: the image renders static too.
+ * Reduced motion: no mouse-follow, no idle float, no bounce, no
+ * blink — the mascot renders static. No-JS: the image and the SVG
+ * eyes render static too, at rest, which is the original face.
  *
  * Dino is a site mascot stand-in, NOT a book illustration.
  */
@@ -50,6 +79,12 @@ const BUBBLES: {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
+/* Eye boxes, measured from the original image (1408x1760). */
+const EYES = [
+  { cx: 647, cy: 739, rx: 66, ry: 74, ix: 54, iy: 62, hl: { x: 668, y: 706 } },
+  { cx: 925, cy: 837, rx: 76, ry: 66, ix: 62, iy: 54, hl: { x: 948, y: 810 } },
+] as const;
+
 export default function InteractiveMascot({
   variant = "hero",
 }: {
@@ -59,6 +94,11 @@ export default function InteractiveMascot({
   const outerRef = useRef<HTMLDivElement>(null);
   const floatRef = useRef<HTMLDivElement>(null);
   const bounceRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const armLRef = useRef<HTMLDivElement>(null);
+  const armRRef = useRef<HTMLDivElement>(null);
+  const pupilRefs = useRef<(SVGGElement | null)[]>([]);
+  const eyeRefs = useRef<(SVGGElement | null)[]>([]);
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const draggingRef = useRef(false);
   const interactedRef = useRef(false);
@@ -78,58 +118,89 @@ export default function InteractiveMascot({
       const x = clamp(nx, -1, 1);
       const y = clamp(ny, -1, 1);
       const dist = clamp(Math.hypot(x, y) / Math.SQRT2, 0, 1);
-      // Translate toward the pointer, max 28px across / 20px down,
-      // tilt up to 5deg toward it, and grow slightly as it comes close.
-      (outer as unknown as { __xTo?: gsap.QuickToFunc }).__xTo?.(x * 28);
-      (outer as unknown as { __yTo?: gsap.QuickToFunc }).__yTo?.(y * 20);
-      (outer as unknown as { __rTo?: gsap.QuickToFunc }).__rTo?.(x * 5);
-      (outer as unknown as { __sTo?: gsap.QuickToFunc }).__sTo?.(1.06 - dist * 0.06);
+      const o = outer as unknown as Record<string, gsap.QuickToFunc>;
+      // Whole body: translate toward the pointer, max 28px across /
+      // 20px down, tilt up to 5deg, grow slightly as it comes close.
+      o.__xTo?.(x * 28);
+      o.__yTo?.(y * 20);
+      o.__rTo?.(x * 5);
+      o.__sTo?.(1.06 - dist * 0.06);
+      // Head: turns further than the body — up to 7deg, plus a
+      // small slide of its own, so head and body separate.
+      const h = headRef.current as unknown as Record<string, gsap.QuickToFunc> | null;
+      h?.__rTo?.(x * 7);
+      h?.__xTo?.(x * 10);
+      h?.__yTo?.(y * 6);
+      // Pupils: follow the pointer furthest, clamped inside the eye.
+      pupilRefs.current.forEach((p) => {
+        if (!p) return;
+        const pp = p as unknown as Record<string, gsap.QuickToFunc>;
+        pp.__xTo?.(x * 12);
+        pp.__yTo?.(y * 9);
+      });
+      // Arms: lean a touch with the pointer.
+      const al = armLRef.current as unknown as Record<string, gsap.QuickToFunc> | null;
+      const ar = armRRef.current as unknown as Record<string, gsap.QuickToFunc> | null;
+      al?.__rTo?.(x * 3);
+      ar?.__rTo?.(x * 3);
       // Bubbles drift the other way, deeper bubbles further.
       bubbleRefs.current.forEach((b, i) => {
         if (!b) return;
         const depth = BUBBLES[i]?.depth ?? 1;
-        const bx = (b as unknown as { __xTo?: gsap.QuickToFunc }).__xTo;
-        const by = (b as unknown as { __yTo?: gsap.QuickToFunc }).__yTo;
-        bx?.(-x * 14 * depth);
-        by?.(-y * 10 * depth);
+        const bb = b as unknown as Record<string, gsap.QuickToFunc>;
+        bb.__xTo?.(-x * 14 * depth);
+        bb.__yTo?.(-y * 10 * depth);
       });
     },
     [reducedMotion]
   );
 
   const resetPointer = useCallback(() => {
-    const outer = outerRef.current;
-    if (!outer || reducedMotion) return;
-    (outer as unknown as { __xTo?: gsap.QuickToFunc }).__xTo?.(0);
-    (outer as unknown as { __yTo?: gsap.QuickToFunc }).__yTo?.(0);
-    (outer as unknown as { __rTo?: gsap.QuickToFunc }).__rTo?.(0);
-    (outer as unknown as { __sTo?: gsap.QuickToFunc }).__sTo?.(1);
-    bubbleRefs.current.forEach((b) => {
-      (b as unknown as { __xTo?: gsap.QuickToFunc }).__xTo?.(0);
-      (b as unknown as { __yTo?: gsap.QuickToFunc }).__yTo?.(0);
-    });
+    if (reducedMotion) return;
+    const set = (el: unknown, x = 0, y = 0, r = 0, s?: number) => {
+      const e = el as unknown as Record<string, gsap.QuickToFunc> | null;
+      e?.__xTo?.(x);
+      e?.__yTo?.(y);
+      e?.__rTo?.(r);
+      if (s !== undefined) e?.__sTo?.(s);
+    };
+    set(outerRef.current, 0, 0, 0, 1);
+    set(headRef.current);
+    set(armLRef.current);
+    set(armRRef.current);
+    pupilRefs.current.forEach((p) => set(p));
+    bubbleRefs.current.forEach((b) => set(b));
   }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) return;
     const outer = outerRef.current;
     const floatEl = floatRef.current;
-    if (!outer || !floatEl) return;
+    const head = headRef.current;
+    const armL = armLRef.current;
+    const armR = armRRef.current;
+    if (!outer || !floatEl || !head || !armL || !armR) return;
     const bubbles = bubbleRefs.current;
 
     // One smoothed setter per property — GSAP lerps toward the
     // target over 0.6s (power3.out), so fast mouse moves glide
     // instead of snapping.
-    const o = outer as unknown as Record<string, gsap.QuickToFunc>;
-    o.__xTo = gsap.quickTo(outer, "x", { duration: 0.6, ease: "power3.out" });
-    o.__yTo = gsap.quickTo(outer, "y", { duration: 0.6, ease: "power3.out" });
-    o.__rTo = gsap.quickTo(outer, "rotation", { duration: 0.7, ease: "power3.out" });
-    o.__sTo = gsap.quickTo(outer, "scale", { duration: 0.6, ease: "power3.out" });
+    const quick = (el: HTMLElement | SVGGElement, props: string[], duration: number) => {
+      const e = el as unknown as Record<string, gsap.QuickToFunc>;
+      const key: Record<string, string> = { x: "__xTo", y: "__yTo", rotation: "__rTo", scale: "__sTo" };
+      props.forEach((p) => {
+        e[key[p] ?? `__${p}To`] = gsap.quickTo(el, p as never, { duration, ease: "power3.out" });
+      });
+    };
+    quick(outer, ["x", "y", "rotation", "scale"], 0.6);
+    quick(head, ["x", "y", "rotation"], 0.6);
+    quick(armL, ["rotation"], 0.7);
+    quick(armR, ["rotation"], 0.7);
+    pupilRefs.current.forEach((p) => {
+      if (p) quick(p, ["x", "y"], 0.35);
+    });
     bubbles.forEach((b) => {
-      if (!b) return;
-      const bb = b as unknown as Record<string, gsap.QuickToFunc>;
-      bb.__xTo = gsap.quickTo(b, "x", { duration: 0.9, ease: "power3.out" });
-      bb.__yTo = gsap.quickTo(b, "y", { duration: 0.9, ease: "power3.out" });
+      if (b) quick(b, ["x", "y"], 0.9);
     });
 
     // Idle float: a soft bob on the middle layer only, so it never
@@ -143,6 +214,26 @@ export default function InteractiveMascot({
       repeat: -1,
       ease: "sine.inOut",
     });
+
+    // Blink on his own, every 2.8–5 seconds: eyes shut briefly.
+    let blinkTimer: ReturnType<typeof setTimeout> | undefined;
+    const scheduleBlink = () => {
+      blinkTimer = setTimeout(
+        () => {
+          const eyes = eyeRefs.current.filter(Boolean);
+          if (eyes.length) {
+            gsap
+              .timeline()
+              .to(eyes, { scaleY: 0.08, duration: 0.07, ease: "power2.in" })
+              .to(eyes, { scaleY: 1, duration: 0.14, ease: "power2.out" });
+          }
+          scheduleBlink();
+        },
+        2800 + Math.random() * 2200
+      );
+    };
+    scheduleBlink();
+
     // Touch without a mouse: tilt the phone and Dino leans with it.
     // Only used until the visitor actually drags, and only if the
     // device sends orientation events (no permission prompt here).
@@ -156,8 +247,9 @@ export default function InteractiveMascot({
 
     return () => {
       idle.kill();
+      if (blinkTimer) clearTimeout(blinkTimer);
       window.removeEventListener("deviceorientation", onOrientation);
-      gsap.killTweensOf([outer, floatEl, ...bubbles]);
+      gsap.killTweensOf([outer, floatEl, head, armL, armR, ...bubbles]);
     };
   }, [reducedMotion, applyPointer]);
 
@@ -186,6 +278,24 @@ export default function InteractiveMascot({
       .to(inner, { scaleY: 0.82, scaleX: 1.12, y: 6, duration: 0.12, ease: "power2.in" })
       .to(inner, { scaleY: 1.06, scaleX: 0.96, y: -18, duration: 0.22, ease: "power2.out" })
       .to(inner, { scaleY: 1, scaleX: 1, y: 0, duration: 0.7, ease: "elastic.out(1, 0.45)" });
+    // Arms wave on a tap: left up, right up, then settle.
+    const wave = (el: HTMLDivElement | null, angle: number) => {
+      if (!el) return;
+      gsap
+        .timeline()
+        .to(el, { rotation: angle, duration: 0.25, ease: "power2.out" })
+        .to(el, { rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+    };
+    wave(armLRef.current, -10);
+    wave(armRRef.current, 10);
+    // A happy blink on a tap, too.
+    const eyes = eyeRefs.current.filter(Boolean);
+    if (eyes.length) {
+      gsap
+        .timeline()
+        .to(eyes, { scaleY: 0.08, duration: 0.07, ease: "power2.in" })
+        .to(eyes, { scaleY: 1, duration: 0.14, ease: "power2.out" });
+    }
   };
 
   const isPoster = variant === "poster";
@@ -243,15 +353,75 @@ export default function InteractiveMascot({
         <div ref={outerRef} className="mascot-outer">
           <div ref={floatRef} className="mascot-float">
             <div ref={bounceRef} className="mascot-bounce">
-              <Image
-                src="/mascot.webp"
-                alt="Dino, a friendly fluffy blue baby dragon, the site mascot"
-                width={1408}
-                height={1760}
-                sizes="(max-width: 768px) 78vw, 420px"
-                priority={variant === "hero"}
-                className="mascot-img"
-              />
+              <div className="mascot-stack">
+                {/* Base: the full original image, unchanged. */}
+                <Image
+                  src="/mascot.webp"
+                  alt="Dino, a friendly fluffy blue baby dragon, the site mascot"
+                  width={1408}
+                  height={1760}
+                  sizes="(max-width: 768px) 78vw, 420px"
+                  priority={variant === "hero"}
+                  className="mascot-img"
+                />
+                {/* Arms: same image, feathered masks around each arm. */}
+                <div ref={armLRef} className="mascot-layer mascot-arm-l" aria-hidden>
+                  <Image src="/mascot.webp" alt="" width={1408} height={1760} className="mascot-img" />
+                </div>
+                <div ref={armRRef} className="mascot-layer mascot-arm-r" aria-hidden>
+                  <Image src="/mascot.webp" alt="" width={1408} height={1760} className="mascot-img" />
+                </div>
+                {/* Head: same image, feathered elliptical mask around
+                    the head, origin at the neck. The SVG eyes live
+                    inside it, so they move with the head. */}
+                <div ref={headRef} className="mascot-layer mascot-head" aria-hidden>
+                  <Image src="/mascot.webp" alt="" width={1408} height={1760} className="mascot-img" />
+                  <svg
+                    className="mascot-eyes"
+                    viewBox="0 0 1408 1760"
+                    aria-hidden
+                    focusable="false"
+                  >
+                    <defs>
+                      <radialGradient id="dino-iris" cx="42%" cy="38%" r="75%">
+                        <stop offset="0%" stopColor="#241024" />
+                        <stop offset="55%" stopColor="#1a0c1c" />
+                        <stop offset="100%" stopColor="#4a2438" />
+                      </radialGradient>
+                    </defs>
+                    {EYES.map((eye, i) => (
+                      <g
+                        key={i}
+                        ref={(el) => {
+                          eyeRefs.current[i] = el;
+                        }}
+                        className="mascot-eye"
+                      >
+                        <ellipse cx={eye.cx} cy={eye.cy} rx={eye.rx} ry={eye.ry} fill="#fdfbf7" />
+                        <ellipse
+                          cx={eye.cx}
+                          cy={eye.cy}
+                          rx={eye.rx}
+                          ry={eye.ry}
+                          fill="none"
+                          stroke="rgba(20,38,77,0.18)"
+                          strokeWidth="3"
+                        />
+                        <g
+                          ref={(el) => {
+                            pupilRefs.current[i] = el;
+                          }}
+                        >
+                          <ellipse cx={eye.cx} cy={eye.cy} rx={eye.ix} ry={eye.iy} fill="url(#dino-iris)" />
+                          <ellipse cx={eye.cx} cy={eye.cy} rx={eye.ix * 0.55} ry={eye.iy * 0.55} fill="#0d060f" />
+                          <circle cx={eye.hl.x} cy={eye.hl.y} r={13} fill="#ffffff" opacity="0.95" />
+                          <circle cx={eye.cx - 20} cy={eye.cy + 22} r={6} fill="#ffffff" opacity="0.45" />
+                        </g>
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
         </div>

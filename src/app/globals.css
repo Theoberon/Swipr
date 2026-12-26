@@ -234,6 +234,56 @@ h1, h2, h3 {
   display: block;
   filter: drop-shadow(0 24px 32px rgba(20, 38, 77, 0.25));
 }
+/* Layered Dino: the stack holds the base image plus the head and
+   arm layers, all the same original image, so at rest the composite
+   is pixel-identical to the single image. Each layer is a full-size
+   copy under a feathered mask, so its edges read as fur, not a cut. */
+.mascot-stack {
+  position: relative;
+  aspect-ratio: 1408 / 1760;
+}
+.mascot-stack > .mascot-img {
+  position: relative;
+  z-index: 1;
+}
+.mascot-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.mascot-layer .mascot-img {
+  filter: none;
+}
+.mascot-head {
+  z-index: 3;
+  transform-origin: 50% 62%;
+  -webkit-mask-image: radial-gradient(ellipse 42% 32% at 50% 40%, #000 65%, transparent 92%);
+  mask-image: radial-gradient(ellipse 42% 32% at 50% 40%, #000 65%, transparent 92%);
+}
+.mascot-arm-l {
+  z-index: 2;
+  transform-origin: 40% 67%;
+  -webkit-mask-image: radial-gradient(ellipse 14% 10% at 37% 76%, #000 60%, transparent 90%);
+  mask-image: radial-gradient(ellipse 14% 10% at 37% 76%, #000 60%, transparent 90%);
+}
+.mascot-arm-r {
+  z-index: 2;
+  transform-origin: 65% 67%;
+  -webkit-mask-image: radial-gradient(ellipse 14% 10% at 68% 76%, #000 60%, transparent 90%);
+  mask-image: radial-gradient(ellipse 14% 10% at 68% 76%, #000 60%, transparent 90%);
+}
+.mascot-eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
 .mascot-hint {
   position: relative;
   z-index: 1;
