@@ -1,5 +1,66 @@
 # Sources — what was really pulled vs re-implemented
 
+## Rigged Dino, 27 Dec 2026 — Rive rig + rigged-style state machine
+
+- **No real `.riv` file was authored or shipped.** The rig is
+  authored as `rive-dino/scene.rml` (Rive Markup Language, official
+  Rive CLI 1.16.0): a vector redraw of Dino, state machine "Dino"
+  with inputs lookX / lookY (numbers -100..100) and tap / wave
+  (triggers), states Idle / LookLeft / LookRight / LookUp /
+  LookDown / LookCentre (1D blends) / Happy / Wave. Verified with
+  `rive . --verify` (0 errors, 0 warnings) and rendered headlessly
+  (`rive . --screenshot --advance=1`); the idle frame was read back
+  visually and is a recognisable cute blue baby dragon with face,
+  cream belly, horns, wings, tail and claws. A CLI `data-dump`
+  confirmed the runtime sees all four inputs. The CLI will NOT
+  save a signed `.riv` without a login ("not signed in, so no .riv
+  file is saved", `"riv": null, "bytes": 0`), and `rive . --publish`
+  needs `rive login` in a browser — that step is still open and
+  needs Aurelius. `public/dino.riv` does not exist.
+- **No other character's `.riv` was used.** No free community
+  dragon `.riv` was found or downloaded, and none is shipped as
+  Dino. `@stevysmith/rive-generator` 0.1.1 was inspected and
+  cannot do this rig (shapes + linear animations only, no state
+  machines). Third-party `rive-rs-cli` (George-RD, MIT) can write
+  real `.riv` files from JSON and validate/render them, but it was
+  NOT built or run in this session: the cloned code failed an
+  execution-risk check, so building it needs Aurelius's go-ahead.
+  It would also mean re-authoring the rig a second time as its
+  JSON SceneSpec.
+- **Real library pull: `@rive-app/react-canvas` 4.45.0**
+  (pulls `@rive-app/canvas` 2.61.0) — `npm install
+  @rive-app/react-canvas`, imported in
+  `src/components/RiveDino.tsx` (`useRive`,
+  `useStateMachineInput`, `Layout`/`Fit`/`Alignment`). It loads
+  `/dino.riv` with state machine "Dino" when the file exists and
+  falls back to the layered Dino on load error or reduced motion.
+  Licence: MIT.
+- **Rigged-style state machine (not a `.riv` file):**
+  `src/components/dinoRig.ts` — the shared spec (file path,
+  state machine name, input names/ranges, state durations) plus a
+  pure transition function and the `useDinoRig` hook. It drives
+  the existing layered 2D Dino in
+  `src/components/InteractiveMascot.tsx` (happy on tap, wave on
+  scroll into view, look continuous while idle), with the same
+  states and timings as the Rive rig. `src/components/DinoMascot.tsx`
+  picks RiveDino when `/dino.riv` exists (HEAD check) and the
+  layered Dino otherwise. Wired in: `HeroCards.tsx` (hero) and
+  `FilmSection.tsx` (poster, static mode only). Styles added in
+  `src/app/globals.css` (`.mascot-area-rive`,
+  `.mascot-button-rive`, explicit 4:5 canvas size — the Rive
+  canvas collapses to 0x0 without one).
+- RML quirks found by testing and recorded in `scene.rml`:
+  keyframes are absolute values, not offsets; the first child of a
+  parent draws on top (children listed front-to-back); a Shape
+  nested two Nodes deep did not render in the CLI build, so the
+  face is flat (every head part a Shape directly under Head).
+- Skills consulted for this step: `website_handover_check` and
+  `website_real_library_build` (both re-read 27 Dec). The Rive
+  runtime is a real npm pull, imported in shipped code; the
+  `.riv` absence is stated plainly, not faked; the layered
+  fallback keeps every section working and the mascot labelled a
+  stand-in, not a book illustration.
+
 ## Layered 2D Dino, 26 Dec 2026 — eyes, head and arms move separately
 
 - Rebuilt `src/components/InteractiveMascot.tsx` (custom, re-implemented,
@@ -111,6 +172,11 @@ Skills consulted in the rebuild (re-read in full):
    - Licence: ISC.
 3. **next/font (Baloo 2 + Nunito)** — built into Next.js, no install.
    - File: `src/app/layout.tsx`. Rounded display type + large readable text type.
+4. **@rive-app/react-canvas 4.45.0** (pulls @rive-app/canvas 2.61.0) — `npm install @rive-app/react-canvas`
+   - File: `src/components/RiveDino.tsx` (useRive, useStateMachineInput, Layout/Fit/Alignment).
+     Loads `/dino.riv` when it exists; the file does not exist yet (see the Rigged Dino
+     section above), so the layered Dino is what visitors see.
+   - Licence: MIT.
 
 ## Re-implemented (not library pulls — built from the locked tokens)
 

@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
-import InteractiveMascot from "@/components/InteractiveMascot";
+import DinoMascot from "@/components/DinoMascot";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -220,7 +220,7 @@ export default function FilmSection() {
              Otherwise the plain poster image stays, hidden by CSS
              until it is needed. */}
           {staticMode ? (
-            <InteractiveMascot variant="poster" />
+            <DinoMascot variant="poster" />
           ) : (
             <Image
               src="/mascot.webp"

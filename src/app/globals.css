@@ -297,6 +297,17 @@ h1, h2, h3 {
   width: min(380px, 60%);
   padding-top: var(--s5);
 }
+/* Rive Dino: the canvas needs an explicit size or it collapses
+   to 0x0. Same artboard ratio as the .riv (500x625, 4:5), same
+   width cap as the layered button above. */
+.mascot-area-rive .mascot-button-rive {
+  aspect-ratio: 4 / 5;
+  padding: var(--s3) 0 var(--s2);
+}
+.mascot-area-poster.mascot-area-rive .mascot-button-rive {
+  width: min(380px, 60%);
+  padding-top: var(--s5);
+}
 @media (prefers-reduced-motion: reduce) {
   .mascot-bubble-inner {
     animation: none;

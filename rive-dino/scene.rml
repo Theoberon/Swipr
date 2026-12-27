@@ -1,0 +1,661 @@
+<!--
+  Dino — a rigged vector dragon for the children's-book portfolio site.
+  Authored in RML (Rive Markup Language) with the official Rive CLI 1.16.0.
+  This is a VECTOR redraw of the site mascot (fluffy blue baby dragon,
+  big dark eyes, cream horns, cream belly, white claws), not the raster
+  mascot.webp itself: Rive vector shapes are sharp at any size and can
+  be rigged, which a raster image cannot. Colours match the mascot:
+  body #7FB2F5, belly cream #FFF8EC, horns cream #F6E3B8.
+
+  State machine "Dino" (id 0:7), inputs:
+    lookX  (number, -100..100) — head + pupils follow the pointer, X
+    lookY  (number, -100..100) — pupils/head follow the pointer, Y
+    tap    (trigger)           — Happy: squash, hop, arms wave, big smile
+    wave   (trigger)           — Wave: right arm waves, head tilts
+  Layers: Base (Idle/Happy/Wave), LookX (1D blend Left/Centre/Right),
+  LookY (1D blend Up/Centre/Down). Layers run at the same time, so
+  looking and being happy can mix.
+
+  To publish the .riv this file compiles to, run `rive login` once in a
+  browser (a Rive account is needed to sign/publish), then
+  `rive . --publish` in this folder and copy build/dino.riv to the
+  site's public/ as dino.riv. The site already wires @rive-app/react-canvas
+  to /dino.riv and falls back to the layered-2D Dino when it is absent.
+  See README.md in the site root ("Rigged Dino — Rive") for the swap-in.
+
+  Two RML quirks found by testing with the CLI, 27 Dec 2026:
+  1. Keyframes are ABSOLUTE values, not offsets: Idle/Happy key
+     Dino y as 380/374/356 (the authored rest y), and LookUp/
+     LookDown key Head y as -154/-146 (rest -150). Keying 0 would
+     yank the node to the artboard origin.
+  2. Draw order is REVERSED from the editor convention: the FIRST
+     child of a parent draws ON TOP (proved with two overlapping
+     circles). So children are listed front-to-back here: Head
+     before Body, eyes before HeadShape, belly before Body. Do not
+     "tidy" the order back to back-to-front or the face disappears
+     under the head and the belly under the body.
+  3. A Node nested inside another Node renders fine, but a Shape
+     nested two Nodes deep did NOT render in the CLI build when it
+     was tried — the face was therefore flattened so every head
+     part is a Shape directly under the Head node.
+-->
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" width="500" height="625" name="Dino" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5" />
+        <Node x="250" y="380" name="Dino" id="0:50">
+            <Node x="0" y="-150" name="Head" id="0:60">
+                <Shape x="0" y="76" name="Mouth Tongue" id="0:93">
+                    <Ellipse width="30" height="14" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFE87A8A" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="0" y="70" name="Mouth Open" id="0:92">
+                    <Ellipse width="44" height="24" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFB84A5A" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="12" y="50" name="NoseR" id="0:75">
+                    <Ellipse width="6" height="8" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF5B7FB8" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-12" y="44" name="NoseL" id="0:74">
+                    <Ellipse width="6" height="8" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF5B7FB8" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="96" y="68" opacity="0.55" name="CheekR" id="0:72">
+                    <Ellipse width="36" height="20" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF7B8C4" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-96" y="56" opacity="0.55" name="CheekL" id="0:71">
+                    <Ellipse width="36" height="20" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF7B8C4" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="68" y="7" name="HighlightR" id="0:91">
+                    <Ellipse width="16" height="16" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="58" y="18" name="PupilR" id="0:90">
+                    <Ellipse width="50" height="46" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF241024" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="58" y="18" name="EyeR White" id="0:89">
+                    <Ellipse width="72" height="66" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFDFBF7" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-49" y="-8" name="HighlightL" id="0:88">
+                    <Ellipse width="16" height="16" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-58" y="5" name="PupilL" id="0:87">
+                    <Ellipse width="46" height="54" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF241024" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-58" y="5" name="EyeL White" id="0:86">
+                    <Ellipse width="66" height="74" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFDFBF7" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="24" y="-116" rotation="0.1" name="HornSmall" id="0:66">
+                    <Triangle width="30" height="36" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF6E3B8" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="76" y="-96" rotation="0.35" name="HornR" id="0:65">
+                    <Triangle width="46" height="56" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF6E3B8" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-28" y="-112" rotation="-0.15" name="HornCentre" id="0:64">
+                    <Triangle width="56" height="72" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF6E3B8" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="118" y="-8" rotation="0.3" name="EarR" id="0:63">
+                    <Ellipse width="68" height="82" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF8FBDF7" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="-118" y="-18" rotation="-0.3" name="EarL" id="0:62">
+                    <Ellipse width="68" height="82" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF8FBDF7" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="0" y="0" name="HeadShape" id="0:61">
+                    <Ellipse width="240" height="200" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF7FB2F5" name="Color" />
+                    </Fill>
+                </Shape>
+            </Node>
+            <Node x="-138" y="-10" name="ArmL" id="0:58">
+                <Shape x="0" y="38" name="ArmL Shape" id="0:82">
+                    <Ellipse width="56" height="96" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF6EA8F2" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="0" y="82" name="ArmL Claw" id="0:83">
+                    <Ellipse width="14" height="16" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color" />
+                    </Fill>
+                </Shape>
+            </Node>
+            <Node x="138" y="-10" name="ArmR" id="0:59">
+                <Shape x="0" y="38" name="ArmR Shape" id="0:84">
+                    <Ellipse width="56" height="96" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF6EA8F2" name="Color" />
+                    </Fill>
+                </Shape>
+                <Shape x="0" y="82" name="ArmR Claw" id="0:85">
+                    <Ellipse width="14" height="16" originX="0.5" originY="0.5" name="Path" />
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFFFFFFF" name="Color" />
+                    </Fill>
+                </Shape>
+            </Node>
+            <Shape x="-92" y="82" name="ClawL1" id="0:78">
+                <Ellipse width="12" height="14" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-66" y="80" name="ClawL2" id="0:79">
+                <Ellipse width="12" height="14" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="92" y="82" name="ClawR1" id="0:80">
+                <Ellipse width="12" height="14" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="66" y="80" name="ClawR2" id="0:81">
+                <Ellipse width="12" height="14" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-78" y="98" name="FootL" id="0:56">
+                <Ellipse width="72" height="46" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7FB2F5" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="78" y="98" name="FootR" id="0:57">
+                <Ellipse width="72" height="46" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7FB2F5" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="0" y="28" name="Belly" id="0:55">
+                <Ellipse width="140" height="158" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFF8EC" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="0" y="0" name="Body" id="0:54">
+                <Ellipse width="240" height="210" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7FB2F5" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-140" y="-50" rotation="-0.55" name="WingL" id="0:52">
+                <Ellipse width="120" height="72" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFA8C8F8" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="140" y="-40" rotation="0.45" name="WingR" id="0:53">
+                <Ellipse width="110" height="66" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFA8C8F8" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-195" y="72" rotation="0.45" name="TailSpike1" id="0:76">
+                <Ellipse width="26" height="34" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF6E3B8" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-160" y="58" rotation="0.45" name="TailSpike2" id="0:77">
+                <Ellipse width="24" height="30" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF6E3B8" name="Color" />
+                </Fill>
+            </Shape>
+            <Shape x="-150" y="110" rotation="0.45" name="Tail" id="0:51">
+                <Ellipse width="150" height="64" originX="0.5" originY="0.5" name="Path" />
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF6EA8F2" name="Color" />
+                </Fill>
+            </Shape>
+        </Node>
+        <StateMachine name="Dino" id="0:7">
+            <StateMachineNumber name="lookX" value="0" id="0:20" />
+            <StateMachineNumber name="lookY" value="0" id="0:21" />
+            <StateMachineTrigger name="tap" id="0:22" />
+            <StateMachineTrigger name="wave" id="0:23" />
+            <StateMachineLayer name="Base" id="0:8">
+                <AnyState x="200" y="-120" />
+                <ExitState x="400" y="-120" />
+                <EntryState>
+                    <StateTransition stateToId="0:30" />
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:40" id="0:30">
+                    <StateTransition stateToId="0:31" duration="200">
+                        <TransitionTriggerCondition inputId="0:22" />
+                    </StateTransition>
+                    <StateTransition stateToId="0:32" duration="200">
+                        <TransitionTriggerCondition inputId="0:23" />
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="200" y="120" animationId="0:46" id="0:31">
+                    <StateTransition stateToId="0:30" duration="250" enableExitTime="true" exitTime="100" exitTimeIsPercetange="true" />
+                </AnimationState>
+                <AnimationState x="200" y="240" animationId="0:47" id="0:32">
+                    <StateTransition stateToId="0:30" duration="250" enableExitTime="true" exitTime="100" exitTimeIsPercetange="true" />
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="LookX" id="0:9">
+                <AnyState x="200" y="-120" />
+                <ExitState x="400" y="-120" />
+                <EntryState>
+                    <StateTransition stateToId="0:33" />
+                </EntryState>
+                <BlendState1DInput x="200" y="0" inputId="0:20" id="0:33">
+                    <BlendAnimation1D value="-100" animationId="0:41" />
+                    <BlendAnimation1D value="0" animationId="0:43" />
+                    <BlendAnimation1D value="100" animationId="0:42" />
+                </BlendState1DInput>
+            </StateMachineLayer>
+            <StateMachineLayer name="LookY" id="0:10">
+                <AnyState x="200" y="-120" />
+                <ExitState x="400" y="-120" />
+                <EntryState>
+                    <StateTransition stateToId="0:34" />
+                </EntryState>
+                <BlendState1DInput x="200" y="0" inputId="0:21" id="0:34">
+                    <BlendAnimation1D value="-100" animationId="0:44" />
+                    <BlendAnimation1D value="0" animationId="0:43" />
+                    <BlendAnimation1D value="100" animationId="0:45" />
+                </BlendState1DInput>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="loop" duration="180" name="Idle" id="0:40">
+            <KeyedObject objectId="0:50">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="380" interpolationType="linear" />
+                    <KeyFrameDouble value="374" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="380" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="1.03" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="0.03" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:86">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:89">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="118" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="124" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="132" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:58">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="0.05" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:59">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="-0.05" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="180" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookLeft" id="0:41">
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="-0.14" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-68" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="48" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-59" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="58" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:50">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="-0.03" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookRight" id="0:42">
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0.14" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-48" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="68" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-39" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="78" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:50">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0.03" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookCentre" id="0:43">
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-58" interpolationType="linear" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="5" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="58" interpolationType="linear" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="18" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-49" interpolationType="linear" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-8" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="68" interpolationType="linear" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="7" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookUp" id="0:44">
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-3" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="10" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-16" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-1" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-154" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookDown" id="0:45">
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="13" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="26" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:88">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:91">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="15" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-146" interpolationType="linear" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="72" name="Happy" id="0:46">
+            <KeyedObject objectId="0:50">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="380" interpolationType="linear" />
+                    <KeyFrameDouble value="356" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="380" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="0.92" interpolationType="linear" frame="12" />
+                    <KeyFrameDouble value="1.06" interpolationType="linear" frame="36" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:58">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="-0.6" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:59">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="0.6" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:92">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="1.8" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="1.8" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:93">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="1.8" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="1.8" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:86">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="0.5" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:89">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="0.5" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:87">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="0.5" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:90">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" interpolationType="linear" />
+                    <KeyFrameDouble value="0.5" interpolationType="linear" frame="24" />
+                    <KeyFrameDouble value="1" interpolationType="linear" frame="72" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="120" name="Wave" id="0:47">
+            <KeyedObject objectId="0:59">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="-0.7" interpolationType="linear" frame="30" />
+                    <KeyFrameDouble value="0.2" interpolationType="linear" frame="60" />
+                    <KeyFrameDouble value="-0.7" interpolationType="linear" frame="90" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="120" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="0.08" interpolationType="linear" frame="60" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="120" />
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:58">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" interpolationType="linear" />
+                    <KeyFrameDouble value="-0.2" interpolationType="linear" frame="60" />
+                    <KeyFrameDouble value="0" interpolationType="linear" frame="120" />
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { useDinoRig } from "@/components/dinoRig";
 
 /*
  * InteractiveMascot — Dino, the site mascot, reacting to the pointer,
@@ -47,6 +48,14 @@ import gsap from "gsap";
  *   inner  — click bounce: squash-and-stretch, elastic back
  * Bubbles behind the mascot parallax in the opposite direction, at
  * different depths, so the scene has depth.
+ *
+ * States: this is now driven by the rigged-style state machine
+ * in dinoRig.ts — idle (bob, breathe, blink), look (pointer
+ * drives head, pupils and arms while idle), happy (tap: squash,
+ * hop, happy blink, arms lift), wave (scroll into view: right
+ * arm waves). Same states, inputs and timings as the Rive rig
+ * in rive-dino/scene.rml, so swapping in the real .riv later
+ * changes nothing about the behaviour.
  *
  * Pointer tracking is scoped to this component's own area only — it
  * never listens on the whole page and never hijacks scrolling.
@@ -268,7 +277,24 @@ export default function InteractiveMascot({
     );
   };
 
-  const bounce = () => {
+  const waveArms = useCallback((leftAngle: number, rightAngle: number) => {
+    const wave = (el: HTMLDivElement | null, angle: number) => {
+      if (!el) return;
+      gsap
+        .timeline()
+        .to(el, { rotation: angle, duration: 0.25, ease: "power2.out" })
+        .to(el, { rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+    };
+    wave(armLRef.current, leftAngle);
+    wave(armRRef.current, rightAngle);
+  }, []);
+
+  // Rigged-style state machine (dinoRig.ts): happy and wave are
+  // states with a duration, not one-off effects. A tap while
+  // happy or waving is ignored until the state settles, so the
+  // bounce and the wave never fight each other. Same states,
+  // inputs and timings as the Rive rig in rive-dino/scene.rml.
+  const runHappy = useCallback(() => {
     const inner = bounceRef.current;
     if (!inner || reducedMotion) return;
     // Squash, stretch, hop — then settle elastically. The inner
@@ -278,16 +304,8 @@ export default function InteractiveMascot({
       .to(inner, { scaleY: 0.82, scaleX: 1.12, y: 6, duration: 0.12, ease: "power2.in" })
       .to(inner, { scaleY: 1.06, scaleX: 0.96, y: -18, duration: 0.22, ease: "power2.out" })
       .to(inner, { scaleY: 1, scaleX: 1, y: 0, duration: 0.7, ease: "elastic.out(1, 0.45)" });
-    // Arms wave on a tap: left up, right up, then settle.
-    const wave = (el: HTMLDivElement | null, angle: number) => {
-      if (!el) return;
-      gsap
-        .timeline()
-        .to(el, { rotation: angle, duration: 0.25, ease: "power2.out" })
-        .to(el, { rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
-    };
-    wave(armLRef.current, -10);
-    wave(armRRef.current, 10);
+    // Arms lift on a tap: left up, right up, then settle.
+    waveArms(-10, 10);
     // A happy blink on a tap, too.
     const eyes = eyeRefs.current.filter(Boolean);
     if (eyes.length) {
@@ -296,7 +314,44 @@ export default function InteractiveMascot({
         .to(eyes, { scaleY: 0.08, duration: 0.07, ease: "power2.in" })
         .to(eyes, { scaleY: 1, duration: 0.14, ease: "power2.out" });
     }
-  };
+  }, [reducedMotion, waveArms]);
+
+  const runWave = useCallback(() => {
+    if (reducedMotion) return;
+    // Right arm waves twice, left arm lifts once — the wave state.
+    waveArms(-10, 10);
+    setTimeout(() => waveArms(0, 10), 350);
+  }, [reducedMotion, waveArms]);
+
+  const rig = useDinoRig({
+    onHappy: runHappy,
+    onWave: runWave,
+    disabled: reducedMotion,
+  });
+  // fireWave is stable (useCallback in the rig hook); the rig
+  // object itself is new every render, so depend on the function.
+  const { fireWave } = rig;
+
+  // Wave once when Dino scrolls into view — the wave state's
+  // second trigger, matching the Rive rig.
+  useEffect(() => {
+    if (reducedMotion) return;
+    const area = areaRef.current;
+    if (!area) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          fireWave();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(area);
+    return () => observer.disconnect();
+    // fireWave is stable (useCallback in the rig hook); re-running
+    // on every render would re-arm the wave while in view.
+  }, [reducedMotion, fireWave]);
 
   const isPoster = variant === "poster";
 
@@ -347,7 +402,7 @@ export default function InteractiveMascot({
       <button
         type="button"
         className="mascot-button"
-        onClick={bounce}
+        onClick={() => rig.fireTap()}
         aria-label="Dino, the site mascot. Tap for a happy bounce."
       >
         <div ref={outerRef} className="mascot-outer">

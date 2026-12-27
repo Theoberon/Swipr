@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Eye, Heart, Sparkles } from "lucide-react";
-import InteractiveMascot from "@/components/InteractiveMascot";
+import DinoMascot from "@/components/DinoMascot";
 
 /*
  * HeroCards — the Dino-style strip that used to sit under the old
@@ -29,7 +29,7 @@ export default function HeroCards({ onStory }: { onStory: (story: string) => voi
           </p>
         </div>
         <div className="mx-auto mt-8 max-w-2xl">
-          <InteractiveMascot variant="hero" />
+          <DinoMascot variant="hero" />
         </div>
         <form
           onSubmit={submit}
