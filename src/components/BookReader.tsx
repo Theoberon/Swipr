@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Volume2, VolumeX, ZoomIn, ZoomOut } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Maximize, Minimize, Sparkles, Volume2, VolumeX, ZoomIn, ZoomOut } from "lucide-react";
 import type { Book } from "@/data/books";
 
 /* Real book reader. Wired so adding a book is just adding page
@@ -56,12 +57,16 @@ export default function BookReader({ book }: { book: Book | null }) {
 
   if (!book) {
     return (
-      <div className="rounded-3xl border-2 border-dashed border-night/20 bg-white/60 p-8 text-center">
-        <p className="font-display text-2xl font-bold">The reader is ready. The books are not here yet.</p>
-        <p className="mx-auto mt-2 max-w-lg text-nightSoft">
-          This reader turns pages by tap, drag, or keyboard arrows, reads aloud, zooms, and goes full-screen.
-          It opens the moment a book is added to <code>data/books.ts</code> — cover, page images in order,
-          page text, and a PDF. No book is faked to fill it.
+      <div className="relative isolate overflow-hidden rounded-[2rem] border-2 border-dashed border-accent/50 bg-gradient-to-br from-white via-[#fff8e6] to-[#e8f4ff] p-8 text-center shadow-sm sm:p-12">
+        <span aria-hidden className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-skyPale/70" />
+        <span aria-hidden className="absolute -bottom-10 -left-6 h-32 w-32 rounded-full bg-[#f7e7ff]" />
+        <Sparkles size={24} className="absolute right-8 top-8 text-accentDeep" aria-hidden />
+        <span className="relative mx-auto grid h-16 w-16 rotate-[-6deg] place-items-center rounded-2xl bg-accent text-night shadow-md">
+          <BookOpen size={30} aria-hidden />
+        </span>
+        <p className="relative mt-5 font-display text-2xl font-extrabold sm:text-3xl">This shelf is ready for its first adventure!</p>
+        <p className="relative mx-auto mt-3 max-w-lg text-nightSoft">
+          Come back soon to find a story you can share together.
         </p>
       </div>
     );
@@ -134,7 +139,7 @@ export default function BookReader({ book }: { book: Book | null }) {
             Next <ChevronRight size={18} />
           </button>
         ) : (
-          <a href="#hire" className="rounded-full bg-accent px-4 py-2 font-bold text-night">Hire me to illustrate yours</a>
+          <Link href="/bookshelf" className="rounded-full bg-accent px-4 py-2 font-bold text-night">Back to the bookshelf</Link>
         )}
       </div>
     </div>

@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Baloo_2, Grandstander, Nunito } from "next/font/google";
 import "./globals.css";
 
 const display = Baloo_2({
   variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
+const logo = Grandstander({
+  variable: "--font-logo",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
 });
@@ -15,9 +21,9 @@ const text = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Oberon Illustrates — Children's Book Illustrator",
+  title: "Swipr — Kiddies Library",
   description:
-    "I illustrate children's books where one character stays the same, page after page.",
+    "A cozy online library for children and families to discover stories and enjoy reading together.",
 };
 
 export default function RootLayout({
@@ -27,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${display.variable} ${text.variable} antialiased`}>
+      <body className={`${display.variable} ${logo.variable} ${text.variable} antialiased`}>
         {children}
       </body>
     </html>

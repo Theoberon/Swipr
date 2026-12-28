@@ -51,14 +51,14 @@ export default function HeroCards({ onStory }: { onStory: (story: string) => voi
           </button>
         </form>
         <p className="mt-3 text-center text-sm text-nightSoft">
-          Type a line about your story, and it lands in the brief form below.
+          Share a few words about your story to get started.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
-            { icon: BookOpen, title: "One character, every page", text: "Same face, same outfit, same hair, from page one to the last page." },
-            { icon: Eye, title: "Read it first", text: "Open a whole book and read it here, before you ask me to illustrate yours." },
-            { icon: Heart, title: "Made for publishers", text: "Print-ready files for KDP and IngramSpark, with a clear, kind process." },
+            { icon: BookOpen, title: "Character consistency", text: "Distinctive expressions and details that stay recognizable from page to page." },
+            { icon: Eye, title: "Story-first illustration", text: "Artwork shaped around your story, with room for feedback along the way." },
+            { icon: Heart, title: "Ready for print", text: "Carefully prepared files for KDP and IngramSpark." },
           ].map((c) => (
             <div key={c.title} className="rounded-3xl border border-white/60 bg-white/45 p-6 shadow-lg shadow-night/5 backdrop-blur-md">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-skyDeep">

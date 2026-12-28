@@ -1,21 +1,55 @@
+import { ArrowRight, Star } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
 export default function Footer() {
   return (
-    <footer className="bg-night py-14 text-white">
-      <div className="mx-auto max-w-[1180px] px-5">
-        <p className="font-display text-[clamp(48px,10vw,120px)] font-extrabold leading-none tracking-tight text-white/15" aria-hidden>
-          OBERON
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
-          <div>
-            <p className="font-display text-xl font-bold">Oberon Illustrates</p>
-            <p className="text-white/70">Children&rsquo;s book illustration, Lagos, Nigeria.</p>
-          </div>
-          <a href="https://oberon-dev.vercel.app/" target="_blank" rel="noreferrer" className="rounded-full bg-white px-5 py-2.5 font-bold text-night">
-            oberon-dev.vercel.app
-          </a>
+    <footer className="relative overflow-hidden rounded-t-[2rem] bg-night py-12 text-white sm:py-14">
+      <Star
+        aria-hidden
+        className="absolute right-[9%] top-8 rotate-12 text-accent"
+        size={22}
+        fill="currentColor"
+      />
+      <div className="relative mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-6 px-5">
+        <div>
+          <Link
+            href="/#top"
+            className="inline-flex items-center gap-2 rounded-full font-display text-xl font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+              <Image src="/icon.svg" alt="" width={28} height={28} aria-hidden />
+            </span>
+            <span className="font-logo">Swipr</span> Kiddies Library
+          </Link>
+          <p className="mt-1 text-white/70">Little readers. Big adventures.</p>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70">
+            Curated by Oberon.{" "}
+            <a
+              href="https://oberon-dev.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-accent underline underline-offset-4 hover:text-[#ffc64a]"
+            >
+              See my other work.
+            </a>
+          </p>
         </div>
-        <p className="mt-6 text-sm text-white/50">Children&rsquo;s book illustration only. No shop, no payment, no login on this site.</p>
+        <Link
+          href="/bookshelf"
+          className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-accent px-5 py-3 font-extrabold text-night transition-colors hover:bg-[#ffc64a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          Explore the bookshelf
+          <ArrowRight
+            size={18}
+            aria-hidden
+            className="transition-transform group-hover:translate-x-1"
+          />
+        </Link>
       </div>
+      <p className="relative mx-auto mt-10 max-w-[1180px] border-t border-white/10 px-5 pt-5 text-center text-xs font-semibold text-white/50">
+        © {new Date().getFullYear()} Oberon. All rights reserved.
+      </p>
     </footer>
   );
 }

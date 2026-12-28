@@ -19,10 +19,8 @@ gsap.registerPlugin(ScrollTrigger);
  * at [0, 0.25, 0.5, 0.75, 1] so the page settles at cinematic cuts.
  * Captions are real DOM text, one beat at a time, over a scrim.
  *
- * The video is NOT a test pattern. It is a slow Ken Burns pan
- * generated from the site's real mascot art (public/mascot.webp),
- * encoded all-intra. The mascot is a site mascot stand-in, NOT a
- * book illustration — see the note under beat 1.
+ * The video is a slow Ken Burns pan generated from the mascot art,
+ * encoded all-intra for smooth scrubbing.
  *
  * Fallbacks: reduced-motion or a failed video -> static mode
  * (poster + normal scrolling content, no scrub, no snap).
@@ -39,32 +37,31 @@ gsap.registerPlugin(ScrollTrigger);
 const BEATS = [
   {
     eyebrow: "Children's book illustrator",
-    title: "Stories that stay with you, page after page.",
-    text: "I illustrate children's books where one character stays the same, page after page.",
-    note: "Site mascot, not a book page. The books below are illustrated from his real art, supplied separately.",
+    title: "Stories children want to hear again.",
+    text: "I bring children's stories to life with expressive characters and illustrations full of feeling.",
   },
   {
     eyebrow: "Character",
-    title: "One character, every page.",
-    text: "Same face, same outfit, same hair, from page one to the last page.",
+    title: "A familiar face on every page.",
+    text: "Thoughtful character design keeps expressions, colours and details consistent from beginning to end.",
   },
   {
-    eyebrow: "Read it first",
-    title: "Read it first.",
-    text: "Open a whole book and read it here, before you ask me to illustrate yours.",
-    link: { href: "#books", label: "See the books" },
+    eyebrow: "The library",
+    title: "Stories made to be shared.",
+    text: "I create picture books to share, revisit and cherish.",
+    link: { href: "#books", label: "Visit the library" },
   },
   {
     eyebrow: "Made for publishers",
-    title: "Made for publishers.",
-    text: "Print-ready files for KDP and IngramSpark, with a clear, kind process.",
+    title: "Artwork ready for print.",
+    text: "Carefully prepared files for KDP and IngramSpark, with a clear, collaborative process.",
     link: { href: "#process", label: "How it works" },
   },
   {
     eyebrow: "Hire",
     title: "Start your book.",
-    text: "Tell me about your story, and I will reply within 24 hours.",
-    link: { href: "#hire", label: "Tell me about your story" },
+    text: "Share your idea and I’ll get back to you within 24 hours.",
+    link: { href: "#hire", label: "Start a project" },
   },
 ];
 
@@ -240,7 +237,6 @@ export default function FilmSection() {
                   {b.title}
                 </h1>
                 <p className="mt-5 max-w-xl text-lg text-white/90">{b.text}</p>
-                {b.note && <p className="mt-4 max-w-xl text-sm text-white/70">{b.note}</p>}
                 {b.link && (
                   <a
                     href={b.link.href}
@@ -254,7 +250,7 @@ export default function FilmSection() {
                     href="#books"
                     className="pointer-events-auto ml-3 mt-7 inline-flex items-center gap-2 rounded-full border border-white/60 px-6 py-3 font-bold text-white"
                   >
-                    <BookOpen size={18} aria-hidden /> Read the books
+                    <BookOpen size={18} aria-hidden /> Explore services
                   </a>
                 )}
               </div>

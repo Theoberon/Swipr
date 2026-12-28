@@ -44,8 +44,7 @@ export default function HireForm({ prefill, prefillKey }: { prefill: string; pre
         <CheckCircle2 size={40} className="mx-auto text-teal" aria-hidden />
         <h3 className="mt-4 font-display text-2xl font-bold">Your brief is ready.</h3>
         <p className="mx-auto mt-2 max-w-lg text-nightSoft">
-          This form does not send anywhere on its own. Your brief is prepared below — copy it and send it through
-          the portfolio link, and I reply within 24 hours.
+          Copy your brief below and send it through my portfolio contact page. I’ll reply within 24 hours.
         </p>
         <p className="mx-auto mt-4 max-w-lg whitespace-pre-line rounded-2xl bg-paperSoft p-4 text-left text-sm">
           {`Story: ${form.storyTitle}\nAge range: ${form.ageRange}\nPages: ${form.pages || "Not set"}\nTimeline: ${form.timeline || "Not set"}\nBudget range: ${form.budget || "Not set"}\nManuscript: ${form.manuscript}\nStory link: ${form.storyLink || "None"}`}
@@ -97,7 +96,7 @@ export default function HireForm({ prefill, prefillKey }: { prefill: string; pre
           Prepare my brief
         </button>
         <p className="mt-3 text-center text-sm text-nightSoft">
-          Quote-only, no payment here. Or reach me through my portfolio:{" "}
+          Prefer to get in touch directly?{" "}
           <a href="https://oberon-dev.vercel.app/" target="_blank" rel="noreferrer" className="font-bold underline">oberon-dev.vercel.app</a>
         </p>
       </form>

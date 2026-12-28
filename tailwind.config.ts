@@ -23,6 +23,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
+        logo: ["var(--font-logo)", "system-ui", "sans-serif"],
         text: ["var(--font-text)", "system-ui", "sans-serif"],
       },
       borderRadius: {
